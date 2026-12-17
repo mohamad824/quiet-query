@@ -5,7 +5,7 @@ Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI 
 
 Setup before recording (exact commands):
 ```bash
-cd shielded-safety-agent && npm install && npm run demo
+cd quiet-query && npm install && npm run demo
 # open http://127.0.0.1:8787/
 ```
 Pre-warm the tunnel once before recording (setup takes ~30–70 s); the
@@ -18,7 +18,7 @@ recording shows the honest tunnel status, sped up only if labelled.
 | 15–25s | Click SAFE fixture | "Safe fixture: ALLOW, exit simulation net-out per size, maxSafeSize. Same engine for web, CLI, and MCP agents." |
 | 25–40s | Paste BUSD testnet `0x78867BbEeF44f2326bF8DDd1941a4439382EF2A7`, chain 97, click "Cek lewat mixnet"; tunnel status connecting → ready | "Live check: every query travels through the Nym mixnet, cover traffic on. Tunnel down means blocked — fail-closed, never silently direct." |
 | 40–52s | Scroll Routing Report table + source-IP check | "The Routing Report lists every external call: destination, via Nym or direct, reason, latency. Verify it yourself in the repo." |
-| 52–60s | README + repo URL | "Read-only, no wallet. Code and spike evidence: github.com/mohamad824/shielded-safety-agent" |
+| 52–60s | README + repo URL | "Read-only, no wallet. Code and spike evidence: github.com/mohamad824/quiet-query" |
 
 Honesty rules for the recording:
 - Fixtures stay labelled SIMULATED on screen; never present them as live.
