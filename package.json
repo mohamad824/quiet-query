@@ -1,0 +1,25 @@
+{
+  "name": "linieee-shielded-safety-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-preserving BSC token safety checker routed through the Nym mixnet, fail-closed. Read-only.",
+  "bin": {
+    "shielded-check": "bin/cli.js",
+    "shielded-mcp": "bin/mcp.js"
+  },
+  "scripts": {
+    "spike": "node scripts/spike.mjs",
+    "test": "node --test test/*.test.js",
+    "check": "node bin/cli.js",
+    "mcp": "node bin/mcp.js",
+    "demo": "node scripts/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@nymproject/mix-fetch": "3.1.2"
+  }
+}

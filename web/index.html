@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; connect-src 'self' https://data-seed-prebsc-1-s1.binance.org:8545 https://bsc-dataseed.bnbchain.org https://sourcify.dev https://api.ipify.org wss:; base-uri 'none'; form-action 'none'">
+<title>linieee Shielded Safety Agent — BSC token safety, shielded by Nym mixnet</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{
+ "@nymproject/mix-fetch":"/node_modules/@nymproject/mix-fetch/dist/index.js",
+ "@nymproject/mix-tunnel":"/node_modules/@nymproject/mix-tunnel/dist/esm/index.js"
+}}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"></span>
+    <div><h1>linieee Shielded Safety Agent</h1>
+    <p data-i18n="tagline">Vonis safety token BSC yang deterministik — query penyelidikan lewat Nym mixnet, fail-closed. Bukan RPC proxy generik: nilainya vonis + simulasi exit + guard agen.</p></div>
+  </div>
+  <button id="lang" type="button">EN</button>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <label><span data-i18n="address">Alamat token BEP-20</span>
+        <input id="address" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+      <label><span data-i18n="size">Ukuran posisi (BNB)</span>
+        <input id="size" type="number" min="0" step="0.01" value="0.1"></label>
+      <label><span data-i18n="chain">Chain</span>
+        <select id="chain"><option value="97">BSC testnet (97)</option><option value="56">BSC mainnet read-only (56)</option></select></label>
+    </div>
+    <div class="row">
+      <button id="check" type="button" class="primary" data-i18n="check">Cek lewat mixnet</button>
+      <span class="fixtures"><span data-i18n="demo">Demo simulasi:</span>
+        <button type="button" data-fixture="safe">SAFE</button>
+        <button type="button" data-fixture="honeypot">HONEYPOT</button>
+        <button type="button" data-fixture="ownerActive">OWNER-ACTIVE</button>
+      </span>
+    </div>
+    <p id="tunnel" class="tunnel" role="status">Tunnel: <b id="tunnel-state">belum dimulai</b>
+      <span data-i18n="tunnelNote">— tunnel gagal = request diblokir, tidak pernah diam-diam direct.</span></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+  <section id="result" class="card" hidden>
+    <div class="verdict-row"><span id="verdict" class="verdict"></span>
+      <span id="score"></span><span id="sim" class="sim" hidden>SIMULATED</span></div>
+    <p id="token-line"></p>
+    <h2 data-i18n="exit">Simulasi exit — bersih keluar per ukuran</h2>
+    <table><thead><tr><th>IN (BNB)</th><th>OUT bersih (BNB)</th><th>Loss %</th><th></th></tr></thead>
+    <tbody id="exit-body"></tbody></table>
+    <p id="maxsafe"></p>
+    <h2 data-i18n="reasons">Alasan (kebijakan deterministik di kode)</h2><ul id="reasons"></ul>
+    <h2 data-i18n="evidence">Bukti per probe</h2>
+    <table><thead><tr><th>Probe</th><th>Status</th><th>Raw</th><th>Source</th></tr></thead>
+    <tbody id="evidence-body"></tbody></table>
+    <div class="row">
+      <button id="watch" type="button" data-i18n="watch">Simpan ke watchlist lokal</button>
+      <button id="export" type="button" data-i18n="export">Ekspor laporan (JSON teredaksi)</button>
+    </div>
+    <div id="diff" hidden><h2>Watchlist diff</h2><pre id="diff-body"></pre></div>
+  </section>
+  <section class="card">
+    <h2>Routing Report</h2>
+    <p data-i18n="rrNote">Format 4 bagian Nym: outbound flows, source-IP check, bypass check (CSP di browser), latency. IP direct diredaksi.</p>
+    <pre id="routing">—</pre>
+  </section>
+  <section class="card">
+    <h2 data-i18n="watchlist">Watchlist lokal</h2>
+    <p data-i18n="watchNote">Tersimpan hanya di perangkat ini (localStorage). Recheck untuk melihat perubahan owner/tax/pause/LP/likuiditas.</p>
+    <ul id="watchlist"></ul>
+  </section>
+  <footer><p data-i18n="disclaimer">Sinyal safety read-only, bukan nasihat finansial. Mixnet menyembunyikan IP dan kaitan IP↔token↔timing; isi request tetap terlihat tujuan RPC. Probe unknown menurunkan confidence, tidak pernah dianggap bersih.</p></footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
