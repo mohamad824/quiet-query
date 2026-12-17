@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLI surface of the Agent Pre-Trade Guard. Read-only; no wallet, no signing.
-import { checkToken, createTransport, buildRoutingReport, routingReportMarkdown, snapshotOf, diffSnapshots, fixtureNames } from '../src/index.js';
+import { checkToken, createTransport, buildRoutingReport, routingReportMarkdown, snapshotOf, diffSnapshots, fixtureNames, TUNNEL_OPTS } from '../src/index.js';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -9,7 +9,7 @@ const has = (name) => args.includes(name);
 const cmd = args[0];
 
 function usage() {
-  console.log(`linieee Shielded Safety Agent — read-only BSC token safety guard
+  console.log(`linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
 
 Usage:
   shielded-check check <address> [--chain 97|56] [--size BNB] [--json]
@@ -30,7 +30,7 @@ async function makeTransport() {
   const origLog = console.log, origInfo = console.info;
   console.log = (...a) => console.error(...a); console.info = console.log;
   const { setupMixTunnel, mixFetch } = await import('@nymproject/mix-fetch');
-  const transport = createTransport({ mode: 'shielded', setupImpl: () => setupMixTunnel({ disableCoverTraffic: true, disablePoissonTraffic: true }), mixFetchImpl: mixFetch });
+  const transport = createTransport({ mode: 'shielded', setupImpl: () => setupMixTunnel(TUNNEL_OPTS), mixFetchImpl: mixFetch });
   try { await transport.start(); } finally { console.log = origLog; console.info = origInfo; }
   return transport;
 }

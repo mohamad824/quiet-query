@@ -2,6 +2,19 @@
 // the mixnet tunnel or it does not travel at all — there is NO silent
 // fallback to a direct connection, ever. Direct mode exists only as an
 // explicit, labelled comparison path (e.g. IP echo), never as a fallback.
+// Proven tunnel options (17 Dec 2026, docs/SPIKE.md): cover + Poisson
+// traffic ON with generous timeouts. Earlier default-timeout runs timed
+// out; with connectTimeoutMs 240s / iprAttemptTimeoutMs 45s the full
+// mixnet defaults complete. No silent downgrade: if this config fails,
+// requests fail closed rather than weakening privacy unannounced.
+export const TUNNEL_OPTS = {
+  disableCoverTraffic: false,
+  disablePoissonTraffic: false,
+  connectTimeoutMs: 240000,
+  iprMaxAttempts: 8,
+  iprAttemptTimeoutMs: 45000,
+};
+
 export class ShieldedTransportError extends Error {
   constructor(message) { super(message); this.name = 'ShieldedTransportError'; this.code = 'FAIL_CLOSED'; }
 }

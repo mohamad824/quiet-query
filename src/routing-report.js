@@ -38,7 +38,7 @@ export function buildRoutingReport({
       'Mixnet request timeout (observed in spike run 1 with cover/Poisson traffic on): request fails visibly; the app does not retry over clearnet.',
       'Exit gateway rate-limiting by public RPC: request fails visibly; retry stays on the mixnet.',
       'Browser: destinations outside CSP connect-src are blocked by the browser itself.',
-      'Cover/Poisson traffic disabled in current config (spike-proven necessity on this network): timing-correlation resistance is weaker than full mixnet defaults; stated, not hidden.',
+      'Cover + Poisson traffic ON (proven 17 Dec 2026 with generous tunnel timeouts; see docs/SPIKE.md). Cost is latency: setup ~30-70s, requests seconds each. No silent downgrade: if the full-privacy config fails, requests fail closed.',
     ],
     clearnetFlowCount: clearnet.length,
     blockedFlowCount: blocked.length,
@@ -57,6 +57,7 @@ export function buildRoutingReport({
       'Mixnet hides the user IP and IP<->token<->timing linkage from RPC/API providers.',
       'It does NOT hide request contents from the destination: the RPC still sees which token was queried.',
       'Clearnet flows, if any, are listed above with their reason; shielded mode never falls back silently.',
+      'SDK-internal setup is clearnet by design: gateway discovery (validator.nymtech.net) and the websocket to the entry gateway see the user IP. They do not see which token is queried; investigation queries themselves travel only via the mixnet.',
     ],
   };
 }

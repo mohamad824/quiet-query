@@ -1,4 +1,4 @@
-# linieee Shielded Safety Agent
+# linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
 
 **A deterministic BSC token safety guard whose investigation queries travel
 through the Nym mixnet, fail-closed.** One engine, three surfaces:
@@ -71,12 +71,18 @@ code quality/reusability 10%. Prize allocation: 5,000 / 3,000 / 2,000 (3 places)
   which token was queried — transport privacy, not content privacy); the fact
   that the mixnet is used; anything the user pastes into a shared report.
 - Selector presence is labelled a *lead*, not proof of reachability.
-  Transfer tax and honeypot status are `unknown` on live quote-based reads
-  (quotes don't apply transfer tax) — never guessed, never counted clean.
-  Unknown probes lower confidence.
-- Cover/Poisson traffic is disabled in the current tunnel config because
-  requests timed out with it on this network (spike run 1). That weakens
-  timing-correlation resistance; it is disclosed in every Routing Report.
+  Transfer tax and honeypot status are measured live by an
+  `eth_simulateV1` buy→approve→sell round-trip (simulation only, no
+  transaction/wallet/funds); if the simulation cannot run they stay
+  `unknown` — never guessed, never counted clean. Unknown probes lower
+  confidence.
+- Cover + Poisson traffic is ON (proven 17 Dec 2026 with generous tunnel
+  timeouts; earlier default-timeout runs timed out — see docs/SPIKE.md).
+  The cost is latency, shown in the UI and every Routing Report. No silent
+  downgrade: if the full-privacy config fails, requests fail closed.
+- SDK-internal setup is clearnet by design: gateway discovery
+  (validator.nymtech.net) and the entry-gateway websocket see the user IP.
+  They do not see which token is queried.
 - No anonymity overclaim: this is network-metadata privacy for safety
   queries, nothing more.
 
@@ -124,10 +130,16 @@ MCP stdio (bin/mcp.js) ────────┘   src/scoring.js (policy, cap
 
 ## Limits (current)
 
-- Browser tunnel path is implemented but not yet exercised in a real browser;
-  Node routing is proven (docs/SPIKE.md).
-- Live exit simulation is quote-based: transfer tax/honeypot stay `unknown`.
+- Browser tunnel proven in headless Chromium (docs/SPIKE.md): tunnel ready
+  66,499 ms, BUSD testnet verdict WARN 65, 25/25 flows via mixnet, median
+  3,123 ms. Two real bugs were found and fixed by that run (CSP importmap
+  hash; validator.nymtech.net in connect-src).
+- Mainnet read-only proven via mixnet (USDT, chain 56): 30/30 flows via
+  Nym, 0 clearnet, tax 0%/0% and sell leg proven by simulation round-trip.
+- A token whose sell only fails for non-simulated senders (e.g. sender
+  allowlists) can still evade the simulation probe; verdicts say so via
+  confidence, not certainty.
 - Holder concentration and LP-locker share are not yet probed (labelled
   unknown/absent rather than estimated).
-- Mixnet latency is real: tunnel setup ~45–85 s observed, requests ~2–15 s.
+- Mixnet latency is real: tunnel setup ~30–85 s observed, requests ~1–12 s (cover traffic on).
   The UI shows tunnel status instead of hiding this.

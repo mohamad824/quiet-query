@@ -4,7 +4,7 @@
 // The verdict is computed by deterministic policy code in src/scoring.js —
 // the calling model cannot talk its way past it.
 import { createInterface } from 'node:readline';
-import { checkToken, createTransport, buildRoutingReport, snapshotOf, diffSnapshots, DEFAULT_POLICY } from '../src/index.js';
+import { checkToken, createTransport, buildRoutingReport, snapshotOf, diffSnapshots, DEFAULT_POLICY, TUNNEL_OPTS } from '../src/index.js';
 // SDK tunnel logs must never pollute stdout (JSON / MCP protocol).
 console.log = (...a) => console.error(...a); console.info = console.log;
 
@@ -36,7 +36,7 @@ async function getTransport({ fixture, direct }) {
   if (!transportPromise) {
     transportPromise = (async () => {
       const { setupMixTunnel, mixFetch } = await import('@nymproject/mix-fetch');
-      const t = createTransport({ mode: 'shielded', setupImpl: () => setupMixTunnel({ disableCoverTraffic: true, disablePoissonTraffic: true }), mixFetchImpl: mixFetch });
+      const t = createTransport({ mode: 'shielded', setupImpl: () => setupMixTunnel(TUNNEL_OPTS), mixFetchImpl: mixFetch });
       await t.start();
       return t;
     })();

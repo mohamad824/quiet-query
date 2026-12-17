@@ -1,4 +1,4 @@
-import { checkToken, createTransport, buildRoutingReport, routingReportMarkdown, snapshotOf, diffSnapshots } from '/src/index.js';
+import { checkToken, createTransport, TUNNEL_OPTS, buildRoutingReport, routingReportMarkdown, snapshotOf, diffSnapshots } from '/src/index.js';
 
 const $ = (id) => document.getElementById(id);
 let lang = 'id';
@@ -29,7 +29,7 @@ async function shieldedTransport() {
   const { setupMixTunnel, mixFetch } = await import('@nymproject/mix-fetch');
   transport = createTransport({
     mode: 'shielded', mixFetchImpl: mixFetch,
-    setupImpl: () => setupMixTunnel({ disableCoverTraffic: true, disablePoissonTraffic: true }),
+    setupImpl: () => setupMixTunnel(TUNNEL_OPTS),
   });
   setTunnel('connecting… (mixnet tunnel setup can take ~30–60s)');
   await transport.start();

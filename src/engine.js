@@ -5,6 +5,7 @@
 import { READ_SELECTORS, EIP1967_IMPL_SLOT, ZERO_ADDRESS, DEAD_ADDRESS, scanSelectors } from './selectors.js';
 import { callData, encodeAddress, encodeUint, decodeUint, decodeBool, decodeAddress, decodeString, decodeUintArray, isAddress } from './abi.js';
 import { scoreFacts, DEFAULT_POLICY } from './scoring.js';
+import { simulateRoundTrip } from './simulate.js';
 import { FIXTURES } from './fixtures.js';
 
 export const CHAINS = {
@@ -23,7 +24,20 @@ const SIZES_BNB = [0.01, 0.1, 0.5, 1];
 
 export function makeRpc(fetchFn, rpcUrl) {
   let id = 0;
-  return async (method, params = []) => {
+  // The mixnet tunnel handles limited concurrency well; bursting parallel
+  // probes under cover traffic caused request timeouts (17 Dec 2026).
+  // Cap in-flight RPCs at 2 and retry a timed-out read once — still over
+  // the same transport, never a clearnet fallback.
+  let inFlight = 0;
+  const waiters = [];
+  const acquire = () => new Promise((res) => {
+    if (inFlight < 2) { inFlight++; res(); } else waiters.push(res);
+  });
+  const release = () => {
+    const next = waiters.shift();
+    if (next) next(); else inFlight--;
+  };
+  const once = async (method, params) => {
     const res = await fetchFn(rpcUrl, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
@@ -31,6 +45,16 @@ export function makeRpc(fetchFn, rpcUrl) {
     const json = await res.json();
     if (json.error) throw new Error(`${method}: ${json.error.message || 'rpc error'}`);
     return json.result;
+  };
+  return async (method, params = []) => {
+    await acquire();
+    try {
+      try { return await once(method, params); }
+      catch (e) {
+        if (/timed out|timeout/i.test(String(e?.message || e))) return await once(method, params);
+        throw e;
+      }
+    } finally { release(); }
   };
 }
 
@@ -133,10 +157,12 @@ export async function gatherFacts({ address, chainId = 97, fetchFn, rpcUrl, chai
     ev('pair-liquidity', 'unknown', 'PancakeSwap factory getPair', block, `failed: ${e.message}`);
   }
 
-  // Exit simulation: router quote round-trip per size. NOTE: getAmountsOut
-  // does not apply transfer tax, so tax/honeypot stay 'unknown' on live
-  // reads — labelled honestly instead of guessed.
-  const exitSim = { honeypot: null, method: 'router getAmountsOut round-trip quote (transfer tax not applied)', sizes: [] };
+  // Exit simulation: router quote round-trip per size, plus a live
+  // eth_simulateV1 buy->approve->sell round-trip that measures applied
+  // transfer tax and sell-revert (honeypot) behaviour. Simulation only:
+  // no transaction, wallet, or funds. Failure => tax stays 'unknown'.
+  const exitSim = { honeypot: null, method: 'router getAmountsOut quotes + eth_simulateV1 round-trip (0.1 BNB)', sizes: [] };
+  let tax = { buyPct: null, sellPct: null };
   if (pair.exists) {
     for (const size of SIZES_BNB) {
       try {
@@ -156,7 +182,21 @@ export async function gatherFacts({ address, chainId = 97, fetchFn, rpcUrl, chai
     const anyOk = exitSim.sizes.some((s) => s.ok);
     ev('exit-simulation', anyOk ? 'proven' : 'unknown', exitSim.method, block,
        exitSim.sizes.map((s) => `${s.inBNB}->${s.outBNB.toFixed(4)}`).join(' '));
-    ev('tax', 'unknown', 'not measurable via quote alone', block, 'transfer tax unknown on live read');
+    try {
+      const rt = await simulateRoundTrip({ rpc, call, token: addr, cfg, atBlock });
+      exitSim.honeypot = rt.honeypot;
+      exitSim.roundTrip = rt;
+      tax = { buyPct: rt.buyTaxPct, sellPct: rt.sellTaxPct };
+      ev('tax', rt.buyTaxPct === null && rt.sellTaxPct === null ? 'unknown' : 'proven',
+        'eth_simulateV1 buy->approve->sell round-trip', block,
+        `buy tax ${rt.buyTaxPct}% sell tax ${rt.sellTaxPct}% net out ${rt.netOutBNB} BNB for 0.1 in`);
+      ev('honeypot', rt.honeypot === null ? 'unknown' : 'proven',
+        'eth_simulateV1 sell leg', block,
+        rt.honeypot ? `sell leg failed${rt.sellError ? ': ' + rt.sellError : ''}` : 'sell leg succeeded in simulation');
+    } catch (e) {
+      ev('tax', 'unknown', 'eth_simulateV1 round-trip', block, `simulation failed: ${e.message}`);
+      ev('honeypot', 'unknown', 'eth_simulateV1 sell leg', block, 'not proven');
+    }
   } else {
     ev('exit-simulation', 'unknown', exitSim.method, block, 'no pair to simulate against');
   }
@@ -167,7 +207,7 @@ export async function gatherFacts({ address, chainId = 97, fetchFn, rpcUrl, chai
       ? [...selectorsFound, { sig: 'EIP-1967 proxy', selector: 'eip1967', power: 'upgrade', severity: 'high' }]
       : selectorsFound,
     owner, renounced, paused, verified, proxyImpl: isProxy ? proxyImpl : null,
-    pair, tax: { buyPct: null, sellPct: null }, exitSim, evidence,
+    pair, tax, exitSim, evidence,
   };
 }
 
