@@ -64,7 +64,7 @@ export function buildRoutingReport({
 
 export function routingReportMarkdown(r) {
   const lines = [
-    '# Routing Report — Mixnet Guard', '',
+    '# Routing Report — Quiet Query', '',
     `Generated: ${r.generatedAt} · mode: ${r.mode} · tunnel: ${r.tunnelState}` +
       (r.tunnelSetupMs != null ? ` · setup ${r.tunnelSetupMs} ms` : ''), '',
     '## 1. Outbound flows', '',

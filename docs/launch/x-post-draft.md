@@ -1,14 +1,14 @@
 # DRAFT — X post (do not post without Zul's approval)
 
 Title line (locked format):
-Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 ## Post (EN)
 
 Most BSC safety checks broadcast exactly what you're investigating: your IP,
 the token, the timing — straight to an RPC provider.
 
-Mixnet Guard routes every investigation query through the
+Quiet Query routes every investigation query through the
 @nymproject mixnet, fail-closed: tunnel down = request blocked, never
 silently direct.
 

@@ -88,7 +88,7 @@ async function handle(line) {
       send({ jsonrpc: '2.0', id, result: {
         protocolVersion: params?.protocolVersion || '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'mixnet-guard', version: '0.1.0' },
+        serverInfo: { name: 'quiet-query', version: '0.1.0' },
         instructions: `Deterministic BSC pre-trade guard. Default policy: ${JSON.stringify(DEFAULT_POLICY)}`,
       } });
     } else if (method === 'notifications/initialized') {

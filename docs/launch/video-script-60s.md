@@ -1,7 +1,7 @@
 # DRAFT — 60s video script (do not record/post without Zul's approval)
 
 Title card (locked format):
-Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 Setup before recording (exact commands):
 ```bash

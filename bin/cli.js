@@ -9,7 +9,7 @@ const has = (name) => args.includes(name);
 const cmd = args[0];
 
 function usage() {
-  console.log(`Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+  console.log(`Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 Usage:
   shielded-check check <address> [--chain 97|56] [--size BNB] [--json]
