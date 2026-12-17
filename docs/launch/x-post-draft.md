@@ -13,7 +13,7 @@ VetBlind routes every investigation query through the
 silently direct.
 
 Deterministic ALLOW/WARN/BLOCK verdict, exit simulation per size, live
-tax/honeypot probe, and a Routing Report you can verify yourself.
+tax/sell-simulation probe, and a Routing Report you can verify yourself.
 Web + CLI + MCP for agents. Read-only, no wallet.
 
 Code + evidence: https://github.com/mohamad824/vetblind

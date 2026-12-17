@@ -104,7 +104,7 @@ export async function gatherFacts({ address, chainId = 97, fetchFn, rpcUrl, chai
   ev('proxy', implHex ? 'proven' : 'unknown', 'EIP-1967 implementation slot', block,
      isProxy ? `proxy -> ${proxyImpl}` : 'not an EIP-1967 proxy');
 
-  // Verified source via Sourcify (keyless). Failure => unknown, never "clean".
+  // Source-match status via Sourcify (keyless). Failure => unknown, never "clean".
   let verified = 'unknown';
   try {
     const res = await fetchFn(

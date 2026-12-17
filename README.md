@@ -1,11 +1,16 @@
 # VetBlind — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
-**A deterministic BSC token safety guard whose investigation queries travel
-through the Nym mixnet, fail-closed.** One engine, three surfaces:
+**A deterministic BSC token safety guard. "100% via Nym" means precisely:
+100% of the token-investigation calls the app makes after the tunnel is ready
+(RPC, Sourcify, IP echo) travel through the Nym mixnet. SDK bootstrap
+(gateway discovery at validator.nymtech.net and the entry-gateway websocket)
+is clearnet by design and disclosed below; it does not see which token is
+queried.** One engine, three surfaces:
 
 1. **Agent Pre-Trade Guard (MCP/CLI)** — `ALLOW / WARN / BLOCK` verdict from
-   auditable policy code (not a prompt), binding caps, `maxSafeSize`, and net
-   exit out per position size, before an agent signs anything.
+   auditable policy code (not a prompt), binding caps, `maxSafeSize`, and exit
+   quotes per position size (quoted before transfer tax; tax is measured
+   separately by a simulation round-trip), before an agent signs anything.
 2. **VetBlind (web)** — paste an address, get verdict +
    per-probe evidence + a live Routing Report. No account, no wallet.
 3. **Local watchlist** — snapshots stay on the device; recheck diffs catch
@@ -15,7 +20,7 @@ This is **not a generic RPC/wallet routing proxy**. The mixnet is the
 transport layer; the product value is the deterministic safety verdict, the
 size-aware exit simulation, and the agent guard on top of it. The Nym track
 gallery (scanned 17 Dec 2026) is dominated by generic RPC routing; no token
-safety checker / honeypot checker / pre-trade guard was present.
+safety checker / sell-simulation probe / pre-trade guard was present.
 
 ## Why this is needed (evidence, briefly)
 
@@ -43,12 +48,19 @@ code quality/reusability 10%. Prize allocation: 5,000 / 3,000 / 2,000 (3 places)
 - Every external call in shielded mode goes through `mixFetch`; the engine
   receives an injected `fetchFn` and cannot open its own connection
   (`src/engine.js`, `src/transport.js`).
-- **Fail-closed, no silent fallback:** tunnel not ready or setup failed =>
-  request blocked with `FAIL_CLOSED`. There is no direct-fallback code path.
-  Proven by tests counting direct calls (must stay 0): `npm test`.
+- **Fail-closed in the app transport, no silent fallback:** tunnel not ready
+  or setup failed => request blocked with `FAIL_CLOSED`; the engine has no
+  direct-fallback code path. Proven by tests counting direct calls (must
+  stay 0): `npm test`. Browser boundary, stated plainly: the demo CSP still
+  permits direct connections to the RPC/Sourcify/IP-echo origins and there
+  is no runtime leak guard yet, so browser fail-closed is an app-transport
+  property, not an absolute browser guarantee.
 - Routing Report is a **table of every external call** — destination, via
   Nym or direct, reason — plus source-IP check, bypass check, latency, and
-  stated failure modes (`src/routing-report.js`). It is generated from the
+  stated failure modes (`src/routing-report.js`), structured in the four
+  parts of Nym's routing-report guide. Known checklist gaps: bootstrap
+  clearnet rows, web direct-compare naming, and direct-path median are not
+  yet in the table. It is generated from the
   transport's own flow log, so it matches the implementation by construction.
 - Live routing evidence: `docs/SPIKE.md` (tunnel setup, IP echo differing
   direct vs mixnet, BSC testnet RPC read, and a 24-call end-to-end check,
@@ -57,11 +69,12 @@ code quality/reusability 10%. Prize allocation: 5,000 / 3,000 / 2,000 (3 places)
 ### BNB Chain product value (25%)
 - BEP-20 probes at a pinned block: metadata, bytecode owner-power selector
   scan (mint/blacklist/pause/setTax/maxTx/upgrade leads), live `owner()`,
-  `paused()`, EIP-1967 proxy slot, Sourcify verified source, PancakeSwap
+  `paused()`, EIP-1967 proxy slot, Sourcify source-match status, PancakeSwap
   pair/reserves/LP-burned share, router round-trip exit simulation per size.
 - Deterministic policy config (score thresholds, liquidity floor, max size,
-  max exit loss, min confidence) evaluated in code; caps bind (honeypot/exit
-  failure cap 40, unverified + active owner powers cap 55, no pair cap 45).
+  max exit loss, min confidence) evaluated in code; caps bind (sell-simulation/exit
+  failure cap 40; cap 55 only when source is unmatched on Sourcify AND
+  active owner powers are present; no pair cap 45).
 - Default chain is BSC testnet (97); mainnet (56) is read-only opt-in.
   No wallet, no signing, no funds anywhere in the product.
 
@@ -71,7 +84,7 @@ code quality/reusability 10%. Prize allocation: 5,000 / 3,000 / 2,000 (3 places)
   which token was queried — transport privacy, not content privacy); the fact
   that the mixnet is used; anything the user pastes into a shared report.
 - Selector presence is labelled a *lead*, not proof of reachability.
-  Transfer tax and honeypot status are measured live by an
+  Transfer tax and sellability are probed live by an
   `eth_simulateV1` buy→approve→sell round-trip (simulation only, no
   transaction/wallet/funds); if the simulation cannot run they stay
   `unknown` — never guessed, never counted clean. Unknown probes lower
@@ -141,5 +154,7 @@ MCP stdio (bin/mcp.js) ────────┘   src/scoring.js (policy, cap
   confidence, not certainty.
 - Holder concentration and LP-locker share are not yet probed (labelled
   unknown/absent rather than estimated).
-- Mixnet latency is real: tunnel setup ~30–85 s observed, requests ~1–12 s (cover traffic on).
+- Mixnet latency is real and variable: tunnel setup 23–82 s observed,
+  requests ~1–12 s typical (cover traffic on), worst observed full check
+  ~400 s.
   The UI shows tunnel status instead of hiding this.

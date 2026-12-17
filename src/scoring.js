@@ -52,7 +52,7 @@ export function scoreFacts(facts, policy = DEFAULT_POLICY) {
     if (DEDUCTIONS[power]) deduct(DEDUCTIONS[power], `owner-power selector present: ${power} (lead, reachability unproven)`);
   }
   if (facts.verified === 'none' && ownerActive && powers.size > 0) {
-    cap(55, 'unverified source + active owner powers');
+    cap(55, 'Sourcify-unmatched source + active owner powers');
   }
   if (facts.codeExists === false) cap(40, 'no contract code at address');
   if (facts.paused === true) cap(40, 'transfers paused');
@@ -64,7 +64,7 @@ export function scoreFacts(facts, policy = DEFAULT_POLICY) {
   }
   const lpSecured = Math.max(facts.pair?.lpBurnedPct ?? -1, facts.pair?.lpLockedPct ?? -1);
   if (facts.pair?.exists && lpSecured >= 0 && lpSecured < 50) {
-    deduct(DEDUCTIONS.lpNotSecured, `only ${lpSecured}% LP burned/locked`);
+    deduct(DEDUCTIONS.lpNotSecured, `only ${lpSecured}% LP burned (LP-locker share not probed)`);
   }
   const exit = evaluateExit(facts.exitSim, p);
   const smallest = exit.sizes.length ? exit.sizes.reduce((a, b) => (a.inBNB <= b.inBNB ? a : b)) : null;
@@ -87,6 +87,10 @@ export function scoreFacts(facts, policy = DEFAULT_POLICY) {
     score >= p.allowScoreAtLeast && confidence >= p.minConfidenceForAllow &&
     (typeof liq !== 'number' || liq >= p.liquidityFloorBNB) && exit.maxSafeSizeBNB > 0) {
     verdict = 'ALLOW';
+  }
+  if (verdict === 'BLOCK' && exit.maxSafeSizeBNB > 0) {
+    exit.maxSafeSizeBNB = 0;
+    reasons.push('maxSafeSize forced to 0: verdict BLOCK');
   }
   reasons.push(
     `policy: allow>=${p.allowScoreAtLeast}, block<${p.blockScoreBelow}, ` +

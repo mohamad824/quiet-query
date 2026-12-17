@@ -10,7 +10,7 @@ console.log = (...a) => console.error(...a); console.info = console.log;
 
 const TOOLS = [
   { name: 'check_bsc_token',
-    description: 'Pre-trade safety guard for a BEP-20 token. Returns deterministic ALLOW/WARN/BLOCK verdict, score, caps, confidence, maxSafeSizeBNB, net exit per size, and per-probe evidence at a pinned block. Read-only; queries route via Nym mixnet fail-closed unless fixture/direct is explicitly requested.',
+    description: 'Pre-trade safety guard for a BEP-20 token. Returns deterministic ALLOW/WARN/BLOCK verdict, score, caps, confidence, maxSafeSizeBNB, exit quote per size (before transfer tax), and per-probe evidence at a pinned block. Read-only; queries route via Nym mixnet fail-closed unless fixture/direct is explicitly requested.',
     inputSchema: { type: 'object', properties: {
       address: { type: 'string', description: '0x token address (omit when fixture is used)' },
       chainId: { type: 'number', enum: [97, 56], default: 97 },
