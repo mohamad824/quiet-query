@@ -1,7 +1,7 @@
 # DRAFT — public website hosting notes (do not host without Zul's approval)
 
 Title (locked format):
-linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
+linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 ## What must be served
 

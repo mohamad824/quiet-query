@@ -1,7 +1,7 @@
 # DRAFT — 60s video script (do not record/post without Zul's approval)
 
 Title card (locked format):
-linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
+linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 Setup before recording (exact commands):
 ```bash

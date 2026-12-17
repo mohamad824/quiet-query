@@ -9,7 +9,7 @@ const has = (name) => args.includes(name);
 const cmd = args[0];
 
 function usage() {
-  console.log(`linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
+  console.log(`linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 Usage:
   shielded-check check <address> [--chain 97|56] [--size BNB] [--json]

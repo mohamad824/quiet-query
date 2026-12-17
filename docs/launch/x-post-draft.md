@@ -1,14 +1,14 @@
 # DRAFT — X post (do not post without Zul's approval)
 
 Title line (locked format):
-linieee Shielded Safety Agent — BSC Token Safety Checks Routed Through the Nym Mixnet, Fail-Closed
+linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 ## Post (EN)
 
 Most BSC safety checks broadcast exactly what you're investigating: your IP,
 the token, the timing — straight to an RPC provider.
 
-linieee Shielded Safety Agent routes every investigation query through the
+linieee Mixnet Guard routes every investigation query through the
 @nymproject mixnet, fail-closed: tunnel down = request blocked, never
 silently direct.
 
