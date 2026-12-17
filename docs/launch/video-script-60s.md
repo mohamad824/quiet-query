@@ -1,7 +1,7 @@
 # DRAFT — 60s video script (do not record/post without Zul's approval)
 
 Title card (locked format):
-linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 Setup before recording (exact commands):
 ```bash

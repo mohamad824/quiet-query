@@ -1,7 +1,7 @@
 # DRAFT — public website hosting notes (do not host without Zul's approval)
 
 Title (locked format):
-linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 ## What must be served
 

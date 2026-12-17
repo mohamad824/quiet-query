@@ -1,4 +1,4 @@
-# linieee Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
+# Mixnet Guard — Fail-Closed BSC Token Safety Checks via Nym
 
 **A deterministic BSC token safety guard whose investigation queries travel
 through the Nym mixnet, fail-closed.** One engine, three surfaces:
