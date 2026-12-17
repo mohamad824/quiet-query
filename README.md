@@ -1,4 +1,4 @@
-# Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
+# VetBlind — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 **A deterministic BSC token safety guard whose investigation queries travel
 through the Nym mixnet, fail-closed.** One engine, three surfaces:
@@ -6,7 +6,7 @@ through the Nym mixnet, fail-closed.** One engine, three surfaces:
 1. **Agent Pre-Trade Guard (MCP/CLI)** — `ALLOW / WARN / BLOCK` verdict from
    auditable policy code (not a prompt), binding caps, `maxSafeSize`, and net
    exit out per position size, before an agent signs anything.
-2. **Quiet Query (web)** — paste an address, get verdict +
+2. **VetBlind (web)** — paste an address, get verdict +
    per-probe evidence + a live Routing Report. No account, no wallet.
 3. **Local watchlist** — snapshots stay on the device; recheck diffs catch
    owner / tax / pause / LP / liquidity changes ("safe today, changed tomorrow").

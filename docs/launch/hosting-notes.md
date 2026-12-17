@@ -1,7 +1,7 @@
 # DRAFT — public website hosting notes (do not host without Zul's approval)
 
 Title (locked format):
-Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
+VetBlind — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 ## What must be served
 

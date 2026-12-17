@@ -64,7 +64,7 @@ export function buildRoutingReport({
 
 export function routingReportMarkdown(r) {
   const lines = [
-    '# Routing Report — Quiet Query', '',
+    '# Routing Report — VetBlind', '',
     `Generated: ${r.generatedAt} · mode: ${r.mode} · tunnel: ${r.tunnelState}` +
       (r.tunnelSetupMs != null ? ` · setup ${r.tunnelSetupMs} ms` : ''), '',
     '## 1. Outbound flows', '',

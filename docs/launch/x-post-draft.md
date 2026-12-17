@@ -1,14 +1,14 @@
 # DRAFT — X post (do not post without Zul's approval)
 
 Title line (locked format):
-Quiet Query — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
+VetBlind — 100% via Nym Mixnet: Fail-Closed BSC Token Safety Checks for AI Agents
 
 ## Post (EN)
 
 Most BSC safety checks broadcast exactly what you're investigating: your IP,
 the token, the timing — straight to an RPC provider.
 
-Quiet Query routes every investigation query through the
+VetBlind routes every investigation query through the
 @nymproject mixnet, fail-closed: tunnel down = request blocked, never
 silently direct.
 
@@ -16,7 +16,7 @@ Deterministic ALLOW/WARN/BLOCK verdict, exit simulation per size, live
 tax/honeypot probe, and a Routing Report you can verify yourself.
 Web + CLI + MCP for agents. Read-only, no wallet.
 
-Code + evidence: https://github.com/mohamad824/quiet-query
+Code + evidence: https://github.com/mohamad824/vetblind
 
 ## Notes
 
